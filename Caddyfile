@@ -1,0 +1,44 @@
+{
+    # Global options
+    email admin@luzhipeng.com
+    on_demand_tls {
+        ask http://localhost:7001/caddy/check-domain
+        interval 2m
+        burst 5
+    }
+}
+
+# 动态浏览器实例 - 端口范围 20000-21000
+# 使用格式: p{port}.browser.luzhipeng.com
+# 示例: p20000.browser.luzhipeng.com -> localhost:20000
+
+https://p*.browser.luzhipeng.com {
+    tls {
+        on_demand
+    }
+
+    @validPort {
+        expression {http.request.host} matches "^p(2[0-9]{4})\\.browser\\.luzhipeng\\.com$"
+    }
+
+    reverse_proxy @validPort localhost:{http.request.host.labels.1}
+}
+
+# 泛域名支持所有浏览器端口
+*.browser.luzhipeng.com {
+    tls {
+        on_demand
+    }
+
+    reverse_proxy localhost:{http.request.host.labels.1}
+}
+
+# 前端界面
+browser.luzhipeng.com {
+    reverse_proxy localhost:5176
+}
+
+# 后端API
+api.browser.luzhipeng.com {
+    reverse_proxy localhost:7001
+}

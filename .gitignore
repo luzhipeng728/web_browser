@@ -1,0 +1,8 @@
+node_modules/
+data/db/*.sqlite
+data/db/*.sqlite-journal
+data/profiles/
+logs/
+*.log
+.env
+.DS_Store
